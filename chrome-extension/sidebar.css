@@ -1,0 +1,4 @@
+/* Injected into host pages – only scopes the wrapper, not the iframe content */
+#bsib-sidebar-wrapper {
+  font-family: 'Inter', system-ui, sans-serif;
+}

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Builder School in a Box</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 380px;
+      min-height: 300px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0f172a;
+      color: #f1f5f9;
+      font-size: 13px;
+    }
+
+    /* ── Layout ── */
+    .header {
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .header h1 { font-size: 14px; font-weight: 700; }
+    .header p { font-size: 11px; color: #64748b; margin-top: 1px; }
+
+    .content { padding: 16px; }
+
+    /* ── Screens ── */
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* ── Form ── */
+    label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 6px; font-weight: 500; }
+    textarea, input, select {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #f1f5f9;
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    textarea:focus, input:focus, select:focus { border-color: #3b82f6; }
+    textarea { resize: none; line-height: 1.5; }
+
+    .form-group { margin-bottom: 12px; }
+
+    /* ── Type buttons ── */
+    .type-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .type-btn {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      padding: 8px 6px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+      color: #94a3b8;
+    }
+    .type-btn:hover { border-color: #64748b; }
+    .type-btn.selected { border-color: #3b82f6; background: rgba(59,130,246,0.1); color: #93c5fd; }
+    .type-btn .emoji { font-size: 18px; display: block; margin-bottom: 3px; }
+    .type-btn span { font-size: 10px; display: block; }
+
+    /* ── Buttons ── */
+    .btn {
+      width: 100%;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: #3b82f6; color: white; }
+    .btn-primary:hover { background: #2563eb; }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary { background: #1e293b; color: #94a3b8; border: 1px solid #334155; }
+    .btn-success { background: #059669; color: white; }
+
+    /* ── Output ── */
+    .output-section { margin-bottom: 12px; }
+    .output-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+    .output-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .feature-item { display: flex; gap: 8px; margin-bottom: 4px; }
+    .feature-num { color: #3b82f6; font-weight: 700; flex-shrink: 0; }
+    .score-badge {
+      display: inline-block;
+      background: rgba(139,92,246,0.2);
+      color: #c4b5fd;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* ── Status ── */
+    .status {
+      font-size: 11px;
+      color: #64748b;
+      text-align: center;
+      padding: 8px;
+    }
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid #334155;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .error { background: rgba(239,68,68,0.1); border: 1px solid #ef4444; border-radius: 8px; padding: 8px 10px; color: #fca5a5; font-size: 11px; margin-bottom: 12px; }
+
+    .divider { height: 1px; background: #1e293b; margin: 12px 0; }
+
+    .open-full-btn {
+      font-size: 11px;
+      color: #3b82f6;
+      text-decoration: none;
+      display: block;
+      text-align: center;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <span style="font-size:22px">🏫</span>
+  <div>
+    <h1>Builder School in a Box</h1>
+    <p>AI Startup Builder for Students</p>
+  </div>
+</div>
+
+<!-- ── SCREEN 1: Input ── -->
+<div id="screen-input" class="screen active content">
+  <div id="error-box" class="error" style="display:none"></div>
+
+  <div class="form-group">
+    <label>Startup Name</label>
+    <input id="startup-name" type="text" placeholder="e.g. StudyBuddy" maxlength="60" />
+  </div>
+
+  <div class="form-group">
+    <label>Your Idea (brief)</label>
+    <textarea id="idea-input" rows="3" placeholder="Describe your startup idea..."></textarea>
+  </div>
+
+  <div class="form-group">
+    <label>Your Class</label>
+    <select id="class-select">
+      <option value="6">Class 6</option>
+      <option value="7">Class 7</option>
+      <option value="8">Class 8</option>
+      <option value="9">Class 9</option>
+      <option value="10" selected>Class 10</option>
+      <option value="11">Class 11</option>
+      <option value="12">Class 12</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label>Idea Type</label>
+    <div class="type-grid">
+      <button class="type-btn selected" data-type="app_website" onclick="selectType(this)">
+        <span class="emoji">🌐</span>
+        <span>App / Web</span>
+      </button>
+      <button class="type-btn" data-type="ai_tool" onclick="selectType(this)">
+        <span class="emoji">🤖</span>
+        <span>AI Tool</span>
+      </button>
+      <button class="type-btn" data-type="marketplace" onclick="selectType(this)">
+        <span class="emoji">🛍️</span>
+        <span>Marketplace</span>
+      </button>
+    </div>
+  </div>
+
+  <button id="structure-btn" class="btn btn-primary" onclick="structureIdea()">
+    ✨ Structure My Idea
+  </button>
+
+  <a class="open-full-btn" href="http://localhost:5173" target="_blank">Open Full Web App →</a>
+</div>
+
+<!-- ── SCREEN 2: Loading ── -->
+<div id="screen-loading" class="screen content" style="text-align:center; padding: 40px 16px;">
+  <div style="font-size:40px; margin-bottom:12px;">⏳</div>
+  <p style="font-weight:600; margin-bottom:6px;">Analyzing your idea...</p>
+  <p class="status"><span class="spinner"></span>This takes about 10–20 seconds</p>
+</div>
+
+<!-- ── SCREEN 3: Output ── -->
+<div id="screen-output" class="screen content">
+  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+    <div>
+      <div style="font-weight:700; font-size:14px;" id="out-name"></div>
+      <div style="font-size:11px; color:#64748b;">Idea structured successfully</div>
+    </div>
+    <div id="out-score" class="score-badge"></div>
+  </div>
+
+  <div class="output-section">
+    <div class="output-label">Problem</div>
+    <div class="output-box" id="out-problem"></div>
+  </div>
+
+  <div class="output-section">
+    <div class="output-label">Target User</div>
+    <div class="output-box" id="out-user"></div>
+  </div>
+
+  <div class="output-section">
+    <div class="output-label">Core Features</div>
+    <div class="output-box" id="out-features"></div>
+  </div>
+
+  <div class="output-section">
+    <div class="output-label">Revenue Model</div>
+    <div class="output-box" id="out-revenue"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <button class="btn btn-success" onclick="openFullApp()">
+    🚀 Continue in Full App (Mentor + Prototype)
+  </button>
+  <button class="btn btn-secondary" style="margin-top:8px" onclick="showScreen('screen-input')">
+    ← New Idea
+  </button>
+</div>
+
+<script>
+const API = 'http://localhost:8000/api'
+let selectedType = 'app_website'
+let currentSessionId = null
+
+function selectType(btn) {
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('selected'))
+  btn.classList.add('selected')
+  selectedType = btn.dataset.type
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'))
+  document.getElementById(id).classList.add('active')
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-box')
+  el.textContent = '⚠️ ' + msg
+  el.style.display = 'block'
+}
+
+async function structureIdea() {
+  const idea = document.getElementById('idea-input').value.trim()
+  const name = document.getElementById('startup-name').value.trim()
+  const cls = parseInt(document.getElementById('class-select').value)
+
+  document.getElementById('error-box').style.display = 'none'
+
+  if (!idea || idea.length < 10) { showError('Please describe your idea (at least 10 characters).'); return }
+  if (!name) { showError('Please enter a startup name.'); return }
+
+  showScreen('screen-loading')
+
+  try {
+    // Create session
+    const sessRes = await fetch(`${API}/session/new`, { method: 'POST' })
+    const sessData = await sessRes.json()
+    currentSessionId = sessData.session_id
+
+    // Structure idea
+    const res = await fetch(`${API}/idea/structure`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        session_id: currentSessionId,
+        idea,
+        student_class: cls,
+        idea_type: selectedType,
+      })
+    })
+
+    if (!res.ok) {
+      const err = await res.json()
+      throw new Error(err.detail || 'API error')
+    }
+
+    const data = (await res.json()).data
+
+    // Save to chrome storage for full-app handoff
+    chrome.storage.local.set({
+      session_id: currentSessionId,
+      startup_name: name,
+      structured_idea: data,
+      idea_type: selectedType,
+    })
+
+    // Render output
+    document.getElementById('out-name').textContent = name
+    document.getElementById('out-score').textContent = `${data.idea_score?.overall || '?'}/10`
+    document.getElementById('out-problem').textContent = data.problem_statement
+    document.getElementById('out-user').textContent = data.target_user
+
+    const featHtml = (data.core_features || []).map((f, i) =>
+      `<div class="feature-item"><span class="feature-num">${i+1}.</span><span><b>${f.feature}</b>: ${f.description}</span></div>`
+    ).join('')
+    document.getElementById('out-features').innerHTML = featHtml
+
+    const rev = data.revenue_model || {}
+    document.getElementById('out-revenue').textContent = rev.student_friendly_explanation || rev.primary || 'N/A'
+
+    showScreen('screen-output')
+
+  } catch (err) {
+    showScreen('screen-input')
+    showError(err.message || 'Failed to connect to backend. Is it running?')
+  }
+}
+
+function openFullApp() {
+  // Pass session ID as URL param so full app can resume
+  chrome.tabs.create({ url: `http://localhost:5173?session=${currentSessionId}` })
+}
+</script>
+</body>
+</html>
